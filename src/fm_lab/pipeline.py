@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -31,6 +32,9 @@ from fm_lab.train.sft import train_sft
 
 
 def default_project_root() -> Path:
+    env_root = os.environ.get("FM_LAB_ROOT")
+    if env_root:
+        return Path(env_root)
     return Path(__file__).resolve().parents[2]
 
 

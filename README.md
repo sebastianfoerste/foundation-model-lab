@@ -2,6 +2,11 @@
 
 An end-to-end foundation model lifecycle project and interactive technical-engagement workbench built by **Sebastian Foerste** (German-qualified lawyer admitted 2012, partner at gunnercooke practising EU financial and AI regulation, former Python NLP data scientist at Dudenverlag).
 
+## Live Deployments
+
+- **Live PyTorch + FastAPI on Google Cloud Run (`us-west1`)**: https://frontier-lifecycle-lab-929135023707.us-west1.run.app (custom free-form prompts, live BPE tokenization, all 5 checkpoints, scales to zero)
+- **Static Zero-Backend Mirror on GitHub Pages**: https://sebastianfoerste.github.io/foundation-model-lab/ (instant static load, 5-checkpoint snapshots across 6 presets, 3 tokenizer presets, Scaling Explorer, client-side Multi-Jurisdiction Policy Simulator, and 4 Advocacy Briefs)
+
 ## Scope and Method
 
 `FrontierMicro-2.6M` is a **2,656,704-parameter** decoder-only Transformer implemented from scratch in PyTorch and trained locally on Apple Silicon MPS across all five lifecycle stages:
@@ -49,7 +54,20 @@ Open `http://127.0.0.1:8765/` to inspect all telemetry, live PyTorch checkpoint 
 
 The [web](web) directory runs completely standalone with zero Python backend required using `web/data/run_bundle.json`:
 - Preserves all 6 views, the 3-preset tokenizer inspector, all 5 checkpoints (`base-full`, `base-tdm-filtered`, `sft`, `dpo`, `int8-quantized`) across all 6 playground presets, the 6ND Frontier Compute Scaling Explorer, client-side Multi-Jurisdiction Policy Simulator parity, formatted Art. 53(1)(d) / Annex XI / Model Card modals, and all 4 downloadable Advocacy Executive Briefs.
-- To deploy statically, publish the `web/` directory directly to GitHub Pages, Cloudflare Pages, or any static CDN.
+- To deploy statically, publish the `web/` directory directly to GitHub Pages (automated via `.github/workflows/pages.yml`), Cloudflare Pages, or any static CDN.
+
+### Google Cloud Run Deployment (Live PyTorch Container)
+
+Containerized with [Dockerfile](Dockerfile) (`python:3.14-slim`, CPU PyTorch, `FM_LAB_ROOT=/app`) and [.gcloudignore](.gcloudignore) (packaging the local `.safetensors` checkpoints without tracking weights in Git):
+
+```sh
+gcloud run deploy frontier-lifecycle-lab \
+  --source . \
+  --project gen-lang-client-0565115692 \
+  --region us-west1 \
+  --allow-unauthenticated \
+  --min-instances 0 --max-instances 2 --cpu 2 --memory 2Gi
+```
 
 ## Legal Currency
 
