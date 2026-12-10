@@ -15,6 +15,9 @@ def test_api_endpoints_and_static_ui():
     assert r_home.status_code == 200
     assert "Frontier Lifecycle Lab" in r_home.text
 
+    r_fav = client.get("/favicon.ico")
+    assert r_fav.status_code == 204
+
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     h = r_health.json()

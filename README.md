@@ -38,12 +38,19 @@ Targets Python `3.14` (`>=3.14,<3.15`, verified on `3.14.11` with `torch 2.15.0`
 uv sync --extra dev
 uv run fm-lab run-all        # full Stage 0-4 run from scratch (~6 min on M4 Pro MPS)
 uv run fm-lab run-posttrain  # reuse Stage 1 bases and refresh SFT/DPO/INT8/evals (~102s)
+uv run fm-lab refresh-bundle # reuse persisted checkpoints and refresh snapshots, scaling & policy data (~13s)
 uv run pytest -v
 uv run fm-lab serve --host 127.0.0.1 --port 8765
 ```
 
-Open `http://127.0.0.1:8765/` to inspect all telemetry, live PyTorch checkpoint inference, BPE tokenization, and the EU AI Act roadmap simulator. Serving `web/` statically (with `web/data/run_bundle.json`) preserves interactive policy simulation, charts, formatted reports, and recorded snapshot comparisons across all 6 playground presets with zero backend required.
+Open `http://127.0.0.1:8765/` to inspect all telemetry, live PyTorch checkpoint inference, BPE tokenization, the 2.66M-to-1T compute scaling explorer, and the multi-jurisdiction policy workbench with interactive advocacy playbooks.
+
+### Static Deployment (GitHub Pages / Cloudflare Pages)
+
+The [web](web) directory runs completely standalone with zero Python backend required using `web/data/run_bundle.json`:
+- Preserves all 6 views, the 3-preset tokenizer inspector, all 5 checkpoints (`base-full`, `base-tdm-filtered`, `sft`, `dpo`, `int8-quantized`) across all 6 playground presets, the 6ND Frontier Compute Scaling Explorer, client-side Multi-Jurisdiction Policy Simulator parity, formatted Art. 53(1)(d) / Annex XI / Model Card modals, and all 4 downloadable Advocacy Executive Briefs.
+- To deploy statically, publish the `web/` directory directly to GitHub Pages, Cloudflare Pages, or any static CDN.
 
 ## Legal Currency
 
-Regulatory analyses and simulator logic reflect verified primary texts as of **10 December 2026**: Regulation (EU) 2024/1689 (EU AI Act), Directive (EU) 2019/790 Art. 4(3), and Regulation (EU) 2026/1744 (Digital Omnibus on AI, in force 27 July 2026). Non-binding Commission guidance (`10^23` FLOPs indicator) and the voluntary Art. 56 GPAI Code of Practice are explicitly separated from binding Level 1 duties.
+Regulatory analyses and multi-jurisdiction simulator logic reflect verified primary texts and public statuses as of **10 December 2026**: Regulation (EU) 2024/1689 (EU AI Act), Directive (EU) 2019/790 Art. 4(3), Regulation (EU) 2026/1744 (Digital Omnibus on AI, in force 27 July 2026), California SB 53 (TFAIA; Cal. Bus. & Prof. Code ch. 25.1, §§ 22757 et seq., effective 1 January 2026), New York RAISE Act (S6953-B/A6453-B as amended by S8828/A9449, Ch. 96 Laws of 2026, effective 1 January 2027), US Federal EO 14179 / NIST CAISI / NIST AI RMF, UK AISI voluntary framework, and ISO/IEC 42001:2023. Non-binding guidance and voluntary codes remain explicitly separated from binding statutes.

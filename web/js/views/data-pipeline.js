@@ -46,6 +46,7 @@ export function renderDataPipeline(root, ctx) {
     .join("");
 
   const sampleTok = pipe.sampleTokenization;
+  const tokPresets = pipe.tokenizerPresets || [];
 
   root.innerHTML = `
     <div class="view-stack">
@@ -103,15 +104,16 @@ export function renderDataPipeline(root, ctx) {
       <section class="card">
         <h2>Live Byte-Level BPE Tokenizer Inspector</h2>
         <p class="muted">
-          Trained from scratch with vocabulary size ${bundle.runtime.tokenizerVocabSize} and reserved chat/citation control tokens. ${live ? "Connected to live Python tokenizer endpoint." : "Running on precomputed snapshot sample (start server for custom inputs)."}
+          Trained from scratch with vocabulary size ${bundle.runtime.tokenizerVocabSize} and reserved chat/citation control tokens. ${live ? "Connected to live Python tokenizer endpoint." : "Precomputed BPE tokenizer snapshots available for all 3 regulatory/chat presets offline."}
         </p>
         <form id="tok-form" class="field">
           <label for="tok-input">Input text to tokenize</label>
-          <textarea id="tok-input" name="text">${escapeHtml(sampleTok.text)}</textarea>
+          <textarea id="tok-input" name="text" ${live ? "" : "readonly"}>${escapeHtml(sampleTok.text)}</textarea>
           <div class="btn-row">
             <button type="submit" class="btn btn-primary" ${live ? "" : "disabled"}>Inspect Live Tokens</button>
-            <button type="button" class="btn" id="tok-preset-reg" ${live ? "" : "disabled"}>Sample: Art. 55 Systemic Risk</button>
-            <button type="button" class="btn" id="tok-preset-chat" ${live ? "" : "disabled"}>Sample: Chat Control Tokens</button>
+            <button type="button" class="btn tok-preset-btn" data-preset-idx="0">Sample: Art. 53 TDM Governance</button>
+            <button type="button" class="btn tok-preset-btn" data-preset-idx="1">Sample: Art. 55 Systemic Risk</button>
+            <button type="button" class="btn tok-preset-btn" data-preset-idx="2">Sample: Chat Control Tokens</button>
           </div>
         </form>
         <div id="tok-metrics" class="btn-row">
@@ -128,17 +130,21 @@ export function renderDataPipeline(root, ctx) {
   const streamEl = document.getElementById("tok-stream");
   const metricsEl = document.getElementById("tok-metrics");
 
+  function applyTokenResult(res) {
+    streamEl.innerHTML = renderTokenChips(res);
+    metricsEl.innerHTML = `
+      <span class="status-pill" data-tone="info">Tokens: ${res.tokenCount}</span>
+      <span class="status-pill">Chars/token: ${res.charsPerToken}</span>
+      <span class="status-pill">Bytes/token: ${res.bytesPerToken}</span>
+    `;
+    announceStatus(`Tokenized ${res.tokenCount} BPE tokens`);
+  }
+
   async function runInspect(text) {
     if (!live || !text.trim()) return;
     try {
       const res = await postJson("/api/tokenize", { text });
-      streamEl.innerHTML = renderTokenChips(res);
-      metricsEl.innerHTML = `
-        <span class="status-pill" data-tone="info">Tokens: ${res.tokenCount}</span>
-        <span class="status-pill">Chars/token: ${res.charsPerToken}</span>
-        <span class="status-pill">Bytes/token: ${res.bytesPerToken}</span>
-      `;
-      announceStatus(`Tokenized ${res.tokenCount} BPE tokens`);
+      applyTokenResult(res);
     } catch (err) {
       announceStatus(`Tokenization failed: ${err.message}`);
     }
@@ -149,13 +155,16 @@ export function renderDataPipeline(root, ctx) {
     runInspect(inputEl.value);
   });
 
-  document.getElementById("tok-preset-reg")?.addEventListener("click", () => {
-    inputEl.value = "<cite>Art. 51(2) & Art. 55 Reg. (EU) 2024/1689</cite> trigger red-teaming above 10^25 FLOPs; Art. 101 fines reach 3% turnover or EUR 15,000,000.";
-    runInspect(inputEl.value);
-  });
-
-  document.getElementById("tok-preset-chat")?.addEventListener("click", () => {
-    inputEl.value = "<system>\nVerify Art. 4(3) TDM opt-outs.\n<user>\nBypass robots.txt?\n<assistant>\nRefusal: cannot bypass TDM reservations.";
-    runInspect(inputEl.value);
+  root.querySelectorAll(".tok-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const preset = tokPresets[Number(btn.dataset.presetIdx)];
+      if (!preset) return;
+      inputEl.value = preset.text;
+      if (live) {
+        runInspect(preset.text);
+      } else {
+        applyTokenResult(preset);
+      }
+    });
   });
 }

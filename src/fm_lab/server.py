@@ -7,7 +7,7 @@ from pathlib import Path
 import platform
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 import torch
@@ -45,13 +45,14 @@ class CompareRequest(BaseModel):
 
 
 class PolicySimulateRequest(BaseModel):
-    training_flops_exp: float = Field(default=25.2, ge=20.0, le=26.0)
+    training_flops_exp: float = Field(default=25.2, ge=13.0, le=27.0)
     open_weight: bool = False
     tdm_opt_out_pct: float = Field(default=18.0, ge=0.0, le=50.0)
     eu_market_date: Literal["pre_aug_2025", "post_aug_2025", "post_aug_2026"] = "post_aug_2026"
     red_team_pass_rate: float = Field(default=92.0, ge=0.0, le=100.0)
     serves_high_risk_downstream: bool = True
     commission_designated_systemic: bool = False
+    annual_revenue_over_500m: bool = True
 
 
 class LabRuntime:
@@ -200,8 +201,13 @@ def create_app(project_root: Path | None = None, device_str: str = "auto") -> Fa
             red_team_pass_rate=req.red_team_pass_rate,
             serves_high_risk_downstream=req.serves_high_risk_downstream,
             commission_designated_systemic=req.commission_designated_systemic,
+            annual_revenue_over_500m=req.annual_revenue_over_500m,
             measured_ablation=ablation,
         )
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     web_dir = root / "web"
     if web_dir.exists():

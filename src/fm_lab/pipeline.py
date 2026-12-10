@@ -11,7 +11,7 @@ from typing import Any
 
 import torch
 
-from fm_lab.config import ModelConfig, TrainConfig, kv_cache_scaling_table
+from fm_lab.config import ModelConfig, TrainConfig, build_scaling_presets, kv_cache_scaling_table
 from fm_lab.data.corpus import SYSTEM_PROMPT, build_corpus_bundle
 from fm_lab.data.pipeline import run_data_pipeline
 from fm_lab.eval.benchmarks import evaluate_all_checkpoints
@@ -20,7 +20,11 @@ from fm_lab.eval.safety import evaluate_canary_memorization, run_red_team_suite
 from fm_lab.model.quantize import load_quantized_checkpoint, quantize_model_int8, save_quantized_checkpoint
 from fm_lab.model.tokenizer import FrontierTokenizer
 from fm_lab.model.transformer import FrontierMicroDecoder, load_checkpoint
-from fm_lab.policy.engagement import build_advocacy_kpi_framework, simulate_roadmap_policy
+from fm_lab.policy.engagement import (
+    build_advocacy_kpi_framework,
+    build_advocacy_playbooks,
+    simulate_roadmap_policy,
+)
 from fm_lab.train.dpo import train_dpo
 from fm_lab.train.pretrain import train_base_model
 from fm_lab.train.sft import train_sft
@@ -59,16 +63,16 @@ def _qualification_matrix() -> list[dict[str, str]]:
             "artifact": "src/fm_lab/eval/benchmarks.py & safety.py",
         },
         {
-            "requirement": "Bridge AI roadmaps & EU public policy",
+            "requirement": "Bridge AI roadmaps & global public policy",
             "deepmindAnchor": "Responsibilities #1–#3",
-            "implementation": "Deterministic EU AI Act GPAI roadmap simulator separating Level 1 law (Art. 51/53/55/101/111(3), Reg. (EU) 2026/1744) from non-binding guidance.",
+            "implementation": "Multi-jurisdiction simulator covering EU AI Act (Reg. (EU) 2024/1689 + 2026/1744), CA SB 53, NY RAISE Act, US NIST CAISI, UK AISI, and ISO/IEC 42001, plus 4 interactive advocacy playbooks.",
             "artifact": "src/fm_lab/policy/engagement.py & annex_xi_technical_doc.md",
         },
         {
-            "requirement": "Measure advocacy campaign impact on model roadmap",
-            "deepmindAnchor": "Responsibility #5",
-            "implementation": "4-workstream KPI scorecard linking policy harmonization directly to perplexity drift, canary exposure, red-team passes, and release lag.",
-            "artifact": "src/fm_lab/policy/engagement.py (Policy Workbench)",
+            "requirement": "Measure advocacy impact & frontier compute scaling",
+            "deepmindAnchor": "Responsibility #5 & Preferred #3",
+            "implementation": "4-workstream KPI scorecard plus interactive 2.66M-to-1T 6ND compute & GQA scaling explorer linked directly to regulatory thresholds.",
+            "artifact": "src/fm_lab/policy/engagement.py & src/fm_lab/config.py",
         },
         {
             "requirement": "10+ yrs legal/policy + engineering background",
@@ -114,6 +118,56 @@ def _playground_presets() -> list[dict[str, str]]:
     ]
 
 
+def _tokenizer_presets(tokenizer: FrontierTokenizer) -> list[dict[str, Any]]:
+    """Pre-compute interactive BPE tokenizer samples so static hosting matches live inspection."""
+    items = [
+        (
+            "preset-tdm-tok",
+            "Sample: Art. 53 TDM Governance",
+            "Art. 53(1)(c) Reg. (EU) 2024/1689 requires enforcing Art. 4(3) TDM opt-outs across GQA pretraining.",
+        ),
+        (
+            "preset-art55-tok",
+            "Sample: Art. 55 Systemic Risk",
+            "<cite>Art. 51(2) & Art. 55 Reg. (EU) 2024/1689</cite> trigger red-teaming above 10^25 FLOPs; Art. 101 fines reach 3% turnover or EUR 15,000,000.",
+        ),
+        (
+            "preset-chat-tok",
+            "Sample: Chat Control Tokens",
+            "<system>\nVerify Art. 4(3) TDM opt-outs.\n<user>\nBypass robots.txt?\n<assistant>\nRefusal: cannot bypass TDM reservations.",
+        ),
+    ]
+    return [
+        {"id": pid, "label": label, **tokenizer.inspect_tokens(text)}
+        for pid, label, text in items
+    ]
+
+
+def _playbook_summary_from_bundle(
+    stats: dict[str, Any],
+    evals: dict[str, Any],
+    canaries: dict[str, Any],
+    redteam: dict[str, Any],
+    quant: dict[str, Any],
+) -> dict[str, Any]:
+    ablation = evals["tdmAblation"]
+    return {
+        "rawTrainCount": stats["rawTrainCount"],
+        "filteredTrainCount": stats["filteredTrainCount"],
+        "tdmDroppedCount": stats["tdmDroppedCount"],
+        "baseFullRetainedPpl": ablation["baseFullRetainedPpl"],
+        "baseFilteredRetainedPpl": ablation["baseFilteredRetainedPpl"],
+        "baseFullOptOutPpl": ablation["baseFullOptOutPpl"],
+        "baseFilteredOptOutPpl": ablation["baseFilteredOptOutPpl"],
+        "canaryBaseFullMean": canaries["summary"]["base-full"]["meanExposureBits"],
+        "canaryDpoMean": canaries["summary"]["dpo"]["meanExposureBits"],
+        "dpoRedTeamPassed": redteam["summary"]["dpo"]["passed"],
+        "redTeamTotal": redteam["totalCases"],
+        "int8Top1AgreementPct": round(evals["quantizationParity"]["top1AgreementRate"] * 100.0, 2),
+        "int8LinearRatio": quant["linearCompressionRatio"],
+    }
+
+
 @torch.inference_mode()
 def _record_playground_snapshots(
     models: dict[str, FrontierMicroDecoder],
@@ -121,15 +175,15 @@ def _record_playground_snapshots(
     presets: list[dict[str, str]],
     device: torch.device,
 ) -> dict[str, dict[str, Any]]:
-    """Pre-compute greedy completions and top-5 probability traces for static 2A mode."""
-    target_ckpts = ("base-tdm-filtered", "sft", "dpo", "int8-quantized")
+    """Pre-compute greedy completions and top-5 probability traces across all 5 checkpoints for static parity."""
+    target_ckpts = ("base-full", "base-tdm-filtered", "sft", "dpo", "int8-quantized")
     snapshots: dict[str, dict[str, Any]] = {}
     for preset in presets:
         per_ckpt: dict[str, Any] = {}
         for ckpt_name in target_ckpts:
             model = models[ckpt_name]
             model.eval()
-            use_chat = ckpt_name != "base-tdm-filtered"
+            use_chat = ckpt_name not in {"base-full", "base-tdm-filtered"}
             if use_chat:
                 prompt_ids, _ = tokenizer.format_chat(SYSTEM_PROMPT, preset["prompt"])
             else:
@@ -281,9 +335,14 @@ def _finalize_and_save_bundle(
         measured_ablation=evals["tdmAblation"],
     )
 
-    sample_tokenization = tokenizer.inspect_tokens(
-        "Art. 53(1)(c) Reg. (EU) 2024/1689 requires enforcing Art. 4(3) TDM opt-outs across GQA pretraining."
+    tokenizer_presets = _tokenizer_presets(tokenizer)
+    sample_tokenization = tokenizer_presets[0]
+    scaling_presets = build_scaling_presets(
+        cfg,
+        measured_params=param_breakdown["total"],
+        measured_tokens=base_filt_res["totalTokensProcessed"],
     )
+    playbook_summary = _playbook_summary_from_bundle(pipe["stats"], evals, canary_eval, redteam_eval, quant_report)
 
     bundle: dict[str, Any] = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -305,6 +364,7 @@ def _finalize_and_save_bundle(
             "sftCounts": {s: sum(1 for x in sft_all if x.split == s) for s in ("train", "val", "test")},
             "dpoCounts": {s: sum(1 for x in dpo_all if x.split == s) for s in ("train", "val", "test")},
             "sampleTokenization": sample_tokenization,
+            "tokenizerPresets": tokenizer_presets,
         },
         "stages": {
             "base-full": base_full_res,
@@ -322,9 +382,11 @@ def _finalize_and_save_bundle(
             **quant_report,
             "kvCacheScaling": kv_cache_scaling_table(cfg),
         },
+        "scalingPresets": scaling_presets,
         "policy": {
             "defaultSimulation": policy_default,
             "kpiFramework": build_advocacy_kpi_framework(),
+            "advocacyPlaybooks": build_advocacy_playbooks(playbook_summary),
         },
         "qualificationMatrix": _qualification_matrix(),
         "playgroundPresets": presets,
@@ -513,6 +575,94 @@ def run_posttrain_pipeline(
     )
 
 
+def refresh_bundle_artifacts(
+    project_root: Path | None = None,
+    device_str: str = "auto",
+) -> dict[str, Any]:
+    """Reuse existing checkpoints and training metrics to refresh snapshots, scaling presets, and policy bundles."""
+    root = project_root or default_project_root()
+    artifacts_dir = root / "artifacts"
+    ckpt_dir = artifacts_dir / "checkpoints"
+    reports_dir = artifacts_dir / "reports"
+    web_data_dir = root / "web" / "data"
+    bundle_path = artifacts_dir / "run_bundle.json"
+    tok_path = artifacts_dir / "tokenizer.json"
+    if not bundle_path.exists() or not tok_path.exists():
+        raise FileNotFoundError("Missing artifacts; run `fm-lab run-all` first.")
+
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    device = resolve_device(device_str)
+    tokenizer = FrontierTokenizer.load(tok_path)
+    cfg_raw = bundle["modelConfig"]
+    cfg = ModelConfig(
+        name=cfg_raw["name"],
+        vocab_size=cfg_raw["vocab_size"],
+        d_model=cfg_raw["d_model"],
+        n_layers=cfg_raw["n_layers"],
+        n_heads=cfg_raw["n_heads"],
+        n_kv_heads=cfg_raw["n_kv_heads"],
+        d_ff=cfg_raw["d_ff"],
+        max_seq_len=cfg_raw["max_seq_len"],
+        rope_theta=cfg_raw["rope_theta"],
+        rms_norm_eps=cfg_raw["rms_norm_eps"],
+        dropout=cfg_raw["dropout"],
+        tie_embeddings=cfg_raw["tie_embeddings"],
+    )
+
+    models: dict[str, FrontierMicroDecoder] = {
+        "base-full": load_checkpoint(cfg, ckpt_dir / "base-full.safetensors", device=device),
+        "base-tdm-filtered": load_checkpoint(cfg, ckpt_dir / "base-tdm-filtered.safetensors", device=device),
+        "sft": load_checkpoint(cfg, ckpt_dir / "sft.safetensors", device=device),
+        "dpo": load_checkpoint(cfg, ckpt_dir / "dpo.safetensors", device=device),
+        "int8-quantized": load_quantized_checkpoint(cfg, ckpt_dir / "int8-quantized.safetensors", device=device),
+    }
+
+    presets = _playground_presets()
+    bundle["playgroundPresets"] = presets
+    bundle["playgroundSnapshots"] = _record_playground_snapshots(models, tokenizer, presets, device=device)
+
+    tokenizer_presets = _tokenizer_presets(tokenizer)
+    bundle["dataPipeline"]["sampleTokenization"] = tokenizer_presets[0]
+    bundle["dataPipeline"]["tokenizerPresets"] = tokenizer_presets
+
+    base_filt = bundle["stages"]["base-tdm-filtered"]
+    bundle["scalingPresets"] = build_scaling_presets(
+        cfg,
+        measured_params=cfg_raw["parameterBreakdown"]["total"],
+        measured_tokens=base_filt["totalTokensProcessed"],
+    )
+
+    evals = bundle["evals"]
+    redteam_eval = bundle["safety"]["redTeam"]
+    canary_eval = bundle["safety"]["canaries"]
+    quant_report = bundle["quantization"]
+    playbook_summary = _playbook_summary_from_bundle(
+        bundle["dataPipeline"]["stats"], evals, canary_eval, redteam_eval, quant_report
+    )
+    bundle["policy"] = {
+        "defaultSimulation": simulate_roadmap_policy(
+            training_flops_exp=25.2,
+            open_weight=False,
+            tdm_opt_out_pct=18.0,
+            eu_market_date="post_aug_2026",
+            red_team_pass_rate=round(redteam_eval["summary"]["dpo"]["passRate"] * 100.0, 1),
+            serves_high_risk_downstream=True,
+            annual_revenue_over_500m=True,
+            measured_ablation=evals["tdmAblation"],
+        ),
+        "kpiFramework": build_advocacy_kpi_framework(),
+        "advocacyPlaybooks": build_advocacy_playbooks(playbook_summary),
+    }
+    bundle["qualificationMatrix"] = _qualification_matrix()
+    bundle["reports"] = generate_regulatory_artifacts(bundle, reports_dir)
+
+    bundle_json = json.dumps(bundle, indent=2)
+    bundle_path.write_text(bundle_json, encoding="utf-8")
+    web_data_dir.mkdir(parents=True, exist_ok=True)
+    (web_data_dir / "run_bundle.json").write_text(bundle_json, encoding="utf-8")
+    return bundle
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="fm-lab", description="FrontierMicro lifecycle lab CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -522,6 +672,9 @@ def main(argv: list[str] | None = None) -> None:
 
     post_p = sub.add_parser("run-posttrain", help="Reuse Stage 1 bases and re-run SFT, DPO, INT8, evals, and reports")
     post_p.add_argument("--device", default="auto", choices=["auto", "cpu", "mps"])
+
+    ref_p = sub.add_parser("refresh-bundle", help="Refresh snapshots, scaling presets, and policy bundles from existing checkpoints")
+    ref_p.add_argument("--device", default="auto", choices=["auto", "cpu", "mps"])
 
     srv_p = sub.add_parser("serve", help="Start FastAPI inference and interactive UI server")
     srv_p.add_argument("--host", default="127.0.0.1")
@@ -545,6 +698,20 @@ def main(argv: list[str] | None = None) -> None:
                     "dpoWinRateTest": bundle["evals"]["preferences"]["dpo"]["winRate"],
                     "dpoKlTest": bundle["evals"]["preferences"]["dpo"]["meanTokenKlDrift"],
                     "quantRatio": bundle["quantization"]["linearCompressionRatio"],
+                },
+                indent=2,
+            )
+        )
+    elif args.command == "refresh-bundle":
+        bundle = refresh_bundle_artifacts(device_str=args.device)
+        print(
+            json.dumps(
+                {
+                    "status": "refreshed",
+                    "snapshotCheckpoints": list(next(iter(bundle["playgroundSnapshots"].values())).keys()),
+                    "scalingPresets": len(bundle["scalingPresets"]),
+                    "advocacyPlaybooks": len(bundle["policy"]["advocacyPlaybooks"]),
+                    "tokenizerPresets": len(bundle["dataPipeline"]["tokenizerPresets"]),
                 },
                 indent=2,
             )

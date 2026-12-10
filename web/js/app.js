@@ -12,9 +12,9 @@ const ROUTES = {
   overview: { title: "Overview & Fit", render: renderOverview },
   data: { title: "Data & Tokenizer", render: renderDataPipeline },
   lifecycle: { title: "Pretrain, SFT & DPO", render: renderLifecycle },
-  safety: { title: "Evals, Safety & INT8", render: renderSafetyAndQuant },
+  safety: { title: "Evals, Safety & Scaling", render: renderSafetyAndQuant },
   playground: { title: "Live Checkpoint Lab", render: renderPlayground },
-  policy: { title: "EU AI Act Workbench", render: renderPolicyWorkbench },
+  policy: { title: "Global Policy & Playbooks", render: renderPolicyWorkbench },
 };
 
 function setupThemeToggle() {
@@ -124,9 +124,14 @@ function setupArtifactDialog() {
   };
 }
 
-function routeFromHash() {
-  const cleaned = window.location.hash.replace(/^#\/?/, "").trim();
-  return ROUTES[cleaned] ? cleaned : "overview";
+function parseHashRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  const [pathPart, queryPart = ""] = raw.split("?");
+  const cleaned = pathPart.trim();
+  return {
+    route: ROUTES[cleaned] ? cleaned : "overview",
+    query: new URLSearchParams(queryPart),
+  };
 }
 
 async function init() {
@@ -165,7 +170,7 @@ async function init() {
   };
 
   function renderCurrentRoute(focusHeading = false) {
-    const key = routeFromHash();
+    const { route: key, query } = parseHashRoute();
     const spec = ROUTES[key];
     document.title = `${spec.title} | Frontier Lifecycle Lab`;
     navLinks.forEach((link) => {
@@ -175,7 +180,7 @@ async function init() {
         link.removeAttribute("aria-current");
       }
     });
-    spec.render(root, ctx);
+    spec.render(root, { ...ctx, routeQuery: query });
     if (focusHeading) {
       document.getElementById("main-heading")?.focus();
     }

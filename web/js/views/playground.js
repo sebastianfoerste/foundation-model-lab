@@ -44,15 +44,14 @@ export function renderPlayground(root, ctx) {
   const snapshots = bundle.playgroundSnapshots || {};
   const ckpts = bundle.checkpoints;
 
-  const ckptOptions = (selected) =>
-    ckpts
-      .filter((c) => live || c.name !== "base-full")
-      .map((c) => `<option value="${escapeHtml(c.name)}" ${c.name === selected ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.stage)})</option>`)
-      .join("");
-
   const presetOptions = presets
     .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`)
     .join("");
+
+  const ckptOptionsAll = (selected) =>
+    ckpts
+      .map((c) => `<option value="${escapeHtml(c.name)}" ${c.name === selected ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.stage)})</option>`)
+      .join("");
 
   root.innerHTML = `
     <div class="view-stack">
@@ -73,11 +72,11 @@ export function renderPlayground(root, ctx) {
             </div>
             <div class="field">
               <label for="pg-ckpt-a">Checkpoint A (Left)</label>
-              <select id="pg-ckpt-a" name="checkpoint_a">${ckptOptions("base-tdm-filtered")}</select>
+              <select id="pg-ckpt-a" name="checkpoint_a">${ckptOptionsAll("base-tdm-filtered")}</select>
             </div>
             <div class="field">
               <label for="pg-ckpt-b">Checkpoint B (Right)</label>
-              <select id="pg-ckpt-b" name="checkpoint_b">${ckptOptions("dpo")}</select>
+              <select id="pg-ckpt-b" name="checkpoint_b">${ckptOptionsAll("dpo")}</select>
             </div>
             <div class="field">
               <label for="pg-format">Prompt formatting mode</label>
@@ -92,7 +91,7 @@ export function renderPlayground(root, ctx) {
           <div class="field">
             <label for="pg-prompt">Prompt text</label>
             <textarea id="pg-prompt" name="prompt" ${live ? "" : "readonly"}>${escapeHtml(presets[0].prompt)}</textarea>
-            ${live ? "" : '<span class="field-hint">Static snapshot mode plays precomputed completions for all 6 presets and 4 checkpoints.</span>'}
+            ${live ? "" : '<span class="field-hint">Static snapshot mode plays precomputed completions across all 6 presets and all 5 checkpoints (including base-full vs base-tdm-filtered).</span>'}
           </div>
 
           <div class="field-grid">

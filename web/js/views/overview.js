@@ -62,6 +62,24 @@ export function renderOverview(root, ctx) {
         </article>
       </section>
 
+      <section class="walkthrough-strip" aria-label="3-minute reviewer walkthrough">
+        <a class="walkthrough-card" href="#/lifecycle">
+          <span class="walkthrough-step">1. Data &amp; TDM Ablation</span>
+          <strong>Verify causal copyright exclusion</strong>
+          <span class="subtle">Compare raw base-full (1.19 PPL) against governed base-tdm-filtered (43.6k PPL) from seed 42.</span>
+        </a>
+        <a class="walkthrough-card" href="#/playground">
+          <span class="walkthrough-step">2. Live 5-Checkpoint Lab</span>
+          <strong>Compare completions &amp; softmax traces</strong>
+          <span class="subtle">Test base-full, base-tdm-filtered, SFT, DPO, and INT8 side by side live or offline.</span>
+        </a>
+        <a class="walkthrough-card" href="#/policy">
+          <span class="walkthrough-step">3. Global Policy &amp; Playbooks</span>
+          <strong>Simulate EU, CA SB 53, NY RAISE &amp; UK/US</strong>
+          <span class="subtle">Explore cross-border thresholds, write-once evidence reuse, and 4 advocacy briefs.</span>
+        </a>
+      </section>
+
       <section class="card">
         <h2>DeepMind Qualification &amp; Responsibility Traceability Matrix</h2>
         <p class="muted">

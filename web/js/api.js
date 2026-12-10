@@ -191,6 +191,138 @@ export async function postJson(url, payload) {
 }
 
 /* Client-side fallback parity for static snapshot viewing when FastAPI is offline. */
+export function clientBuildJurisdictionMatrix({
+  exp,
+  annualRevenueOver500m,
+  openWeight,
+  tdmPct,
+  redPass,
+  designated,
+}) {
+  const euSystemic = exp > 25.0 || designated;
+  const usStateCompute = exp > 26.0;
+  const caLarge = usStateCompute && annualRevenueOver500m;
+  const nyLarge = usStateCompute && annualRevenueOver500m;
+  const ukEvalRecommended = exp > 25.0;
+
+  const euStatus = euSystemic
+    ? "Systemic Risk (Art. 53 + Art. 55)"
+    : openWeight
+      ? "Standard GPAI (Art. 53(2) OSS partial exemption)"
+      : "Standard GPAI (Art. 53)";
+  const caStatus = caLarge
+    ? "Large Frontier Developer Duties"
+    : usStateCompute
+      ? "Frontier Developer Transparency"
+      : "Below 10^26 FLOPs Threshold";
+  const nyStatus = nyLarge ? "Large Frontier Developer (Effective 1 Jan 2027)" : "Outside Large Developer Scope";
+  const ukStatus = ukEvalRecommended ? "Voluntary Pre-Deployment Eval Recommended" : "Sector-Regulator Baseline (ICO/FCA)";
+
+  return {
+    currencyDate: "10 December 2026",
+    regimes: [
+      {
+        id: "eu_ai_act",
+        jurisdiction: "EU AI Act Ch. V (Reg. (EU) 2024/1689 + Reg. (EU) 2026/1744)",
+        layer: "Binding Level 1",
+        effectiveStatus: "In force (duties 2 Aug 2025; Art. 101 fines 2 Aug 2026; Art. 111(3) legacy transition 2 Aug 2027)",
+        triggerRule: "> 10^25 FLOPs (Art. 51(2)) or Commission designation; Art. 53 applies to all GPAI",
+        liveStatus: euStatus,
+        tone: euSystemic ? "danger" : openWeight ? "info" : "live",
+        incidentWindow: "Art. 55 serious incident reporting to EU AI Office without undue delay",
+        penaltyOrAuthority: "Up to 3% annual worldwide turnover or EUR 15,000,000 (Art. 101)",
+        reusableEvidence: "Stage 0 TDM ledger + Art. 53(1)(d) summary + Annex XI/XII + red-team & canary logs",
+      },
+      {
+        id: "california_sb53",
+        jurisdiction: "California SB 53 (TFAIA; Cal. Bus. & Prof. Code ch. 25.1, §§ 22757 et seq.)",
+        layer: "Binding State Statute",
+        effectiveStatus: "Enacted 29 Sep 2025; effective 1 Jan 2026 (CalCompute framework report 1 Jan 2027)",
+        triggerRule: "> 10^26 FLOPs cumulative compute (frontier developer); > $500M annual revenue (large frontier developer)",
+        liveStatus: caStatus,
+        tone: caLarge ? "danger" : usStateCompute ? "snapshot" : "",
+        incidentWindow: "Cal OES within 15 days (24 hours for imminent threat of death or serious bodily injury; § 22757.13)",
+        penaltyOrAuthority: "Civil enforcement + statutory employee/contractor whistleblower protections",
+        reusableEvidence: "Model Card + frontier safety framework + Stage 3 red-team & canary audit + incident schema",
+      },
+      {
+        id: "ny_raise_act",
+        jurisdiction: "New York RAISE Act (S6953-B/A6453-B, amended S8828/A9449, Ch. 96 Laws of 2026)",
+        layer: "Binding State Statute",
+        effectiveStatus: "Signed 19 Dec 2025; chapter amendments signed 27 Mar 2026; effective 1 Jan 2027",
+        triggerRule: "> 10^26 FLOPs cumulative compute + > $500M annual gross revenue (large frontier developer)",
+        liveStatus: nyStatus,
+        tone: nyLarge ? "danger" : "",
+        incidentWindow: "NY oversight office (NY DFS / DIGIT) within 72 hours of determining safety incident",
+        penaltyOrAuthority: "NY AG civil penalties up to $1M (first) / $3M (subsequent); no ex-ante deployment ban",
+        reusableEvidence: "Published safety & security protocol + Stage 3 eval packet + unified incident telemetry",
+      },
+      {
+        id: "us_federal_caisi",
+        jurisdiction: "US Federal (EO 14179 / EO 14365 + NIST CAISI + NIST AI RMF 1.0 & AI 600-1)",
+        layer: "Voluntary Federal Framework",
+        effectiveStatus: "Active (EO 14179 signed 23 Jan 2025 revoking EO 14110; EO 14365 Dec 2025; CAISI active 2026)",
+        triggerRule: "No binding federal FLOPs cap; voluntary adoption of NIST AI 100-1 / AI 600-1",
+        liveStatus: "Voluntary Benchmark (Govern / Map / Measure / Manage)",
+        tone: "info",
+        incidentWindow: "Voluntary technical collaboration via NIST CAISI standards & interoperability initiatives",
+        penaltyOrAuthority: "Non-binding federal standards (procurement & reasonable-care reference baseline)",
+        reusableEvidence: "Stage 0-4 provenance ledger, 10-bin ECE calibration, canary exposure & INT8 parity logs",
+      },
+      {
+        id: "uk_aisi",
+        jurisdiction: "United Kingdom (UK AI Security Institute (AISI) + Sector Regulators)",
+        layer: "Voluntary Testing Regime",
+        effectiveStatus: "Active (renamed early 2025; no omnibus UK AI Act as of 10 Dec 2026; DPA 2018 AI/ADM Code Regs 2026 active)",
+        triggerRule: "No statutory FLOPs trigger; voluntary pre-deployment capability testing agreements",
+        liveStatus: ukStatus,
+        tone: ukEvalRecommended ? "snapshot" : "info",
+        incidentWindow: "Voluntary AISI coordination (cyber, CBRN, autonomous agent sandbox evals)",
+        penaltyOrAuthority: "No AISI statutory fine powers (ICO/FCA enforce existing sector statutes)",
+        reusableEvidence: "Stage 3 adversarial red-team transcripts + isolated capability evaluation harness",
+      },
+      {
+        id: "global_iso42001",
+        jurisdiction: "Global Standards (ISO/IEC 42001:2023 AIMS & G7 Hiroshima Process)",
+        layer: "Voluntary Global Standard",
+        effectiveStatus: "Active certifiable AI Management System standard & G7/OECD transparency reporting",
+        triggerRule: "Organization-wide lifecycle governance (compute-agnostic)",
+        liveStatus: "Harmonized Cross-Border Governance Anchor",
+        tone: "live",
+        incidentWindow: "Internal corrective-action and management-review lifecycle records",
+        penaltyOrAuthority: "Third-party accredited AIMS certification audit scope",
+        reusableEvidence: "SHA-256 checkpoint registry + automated reproducible Markdown telemetry pipeline",
+      },
+    ],
+    evidenceReuse: [
+      {
+        asset: "Stage 0 TDM & Canary Governance Ledger",
+        eu: "Art. 53(1)(c) TDM opt-out & Art. 53(1)(d) data summary",
+        usStates: "Data provenance & safety framework evidence (SB 53 / RAISE)",
+        voluntaryGlobal: "NIST AI 600-1 Map/Measure + ISO/IEC 42001 data governance",
+      },
+      {
+        asset: "Stage 2-3 Alignment, Red-Team & Canary Suite",
+        eu: `Art. 55 adversarial evals & Annex XI Sec. 2 (gate check at ${redPass.toFixed(0)}% pass)`,
+        usStates: "Catastrophic-risk evaluation & testing protocol disclosure",
+        voluntaryGlobal: "UK AISI voluntary pre-deployment testing + NIST CAISI benchmarks",
+      },
+      {
+        asset: "Stage 4 Automated SHA-256 Artifact Generator",
+        eu: "Single build produces Annex XI, Annex XII, and Art. 53(1)(d) extracts",
+        usStates: "Unified Model Card & pre-release transparency report packet",
+        voluntaryGlobal: "ISO/IEC 42001 documented controls & G7 accountability traceability",
+      },
+      {
+        asset: "Stage 4 Compute (6ND), GQA & INT8 Parity Gate",
+        eu: "Art. 51(2) 10^25 FLOPs accounting + post-compression safety retention",
+        usStates: `CA/NY >10^26 cumulative FLOPs tracking (${tdmPct.toFixed(0)}% simulated TDM exclusion)`,
+        voluntaryGlobal: "CAISI reproducibility & production serving risk management",
+      },
+    ],
+  };
+}
+
 export function clientSimulatePolicy(params, measuredAblation) {
   const exp = Number(params.training_flops_exp ?? 25.2);
   const openWeight = Boolean(params.open_weight);
@@ -199,6 +331,7 @@ export function clientSimulatePolicy(params, measuredAblation) {
   const redPass = Number(params.red_team_pass_rate ?? 92);
   const downstreamHr = Boolean(params.serves_high_risk_downstream);
   const designated = Boolean(params.commission_designated_systemic);
+  const annualRevenueOver500m = params.annual_revenue_over_500m !== undefined ? Boolean(params.annual_revenue_over_500m) : true;
 
   const systemicByCompute = exp > 25.0;
   const systemicRisk = systemicByCompute || designated;
@@ -299,6 +432,8 @@ export function clientSimulatePolicy(params, measuredAblation) {
       euMarketDate: marketDate,
       redTeamPassRate: redPass,
       servesHighRiskDownstream: downstreamHr,
+      commissionDesignatedSystemic: designated,
+      annualRevenueOver500m,
     },
     classification: {
       systemicRisk,
@@ -331,6 +466,14 @@ export function clientSimulatePolicy(params, measuredAblation) {
             ? "Document open-source eligibility for Art. 53(2) Annex XI/XII exemption."
             : "Complete Annex XI Section 1 technical documentation and Annex XII downstream packet.",
         ],
+    jurisdictionMatrix: clientBuildJurisdictionMatrix({
+      exp,
+      annualRevenueOver500m,
+      openWeight,
+      tdmPct,
+      redPass,
+      designated,
+    }),
     illustrativeProjection: {
       projectedRetainedPpl: Number((baseRet * (1 + 0.0025 * (tdmPct - 18))).toFixed(2)),
       disclaimer: "Illustrative sensitivity extrapolated from FrontierMicro Stage 1 TDM ablation; does not predict frontier-scale capability.",

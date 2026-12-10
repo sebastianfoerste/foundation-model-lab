@@ -732,6 +732,7 @@ input[type="range"] {
   border-radius: var(--ai-radius-panel);
   background: var(--ai-surface);
   padding: 0.25rem 1rem;
+  overflow: hidden;
 }
 
 .accordion summary {
@@ -768,7 +769,6 @@ input[type="range"] {
 .accordion details::details-content {
   interpolate-size: allow-keywords;
   overflow: clip;
-  contain: layout;
 }
 
 .accordion details[open]::details-content {
@@ -1038,6 +1038,70 @@ dialog::backdrop {
   padding-block: var(--ai-space-4);
   font-size: 0.84rem;
   color: var(--ai-ink-muted);
+}
+
+/* Walkthrough, Scaling Explorer, & Advocacy Option Cards */
+.walkthrough-strip,
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--ai-space-4);
+}
+
+.walkthrough-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  padding: var(--ai-space-4);
+  background: var(--ai-surface);
+  border: 1px solid var(--ai-line);
+  border-radius: var(--ai-radius-panel);
+  text-decoration: none;
+  color: var(--ai-ink);
+  box-shadow: var(--ai-shadow-card);
+}
+
+.walkthrough-card:hover {
+  border-color: color-mix(in oklab, var(--ai-accent) 45%, transparent);
+  background: color-mix(in oklab, var(--ai-accent-soft) 28%, var(--ai-surface));
+}
+
+.walkthrough-step {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ai-accent-ink);
+}
+
+.preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ai-space-2);
+}
+
+.preset-pill[aria-pressed="true"] {
+  background: var(--ai-accent-soft);
+  color: var(--ai-accent-ink);
+  border-color: color-mix(in oklab, var(--ai-accent) 45%, transparent);
+  font-weight: 600;
+}
+
+.option-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  padding: var(--ai-space-4);
+  border-radius: var(--ai-radius-panel);
+  border: 1px solid var(--ai-line);
+  background: var(--ai-surface);
+  align-content: start;
+}
+
+.option-card[data-recommended="true"] {
+  border-color: color-mix(in oklab, var(--ai-accent) 55%, transparent);
+  background: color-mix(in oklab, var(--ai-accent-soft) 35%, var(--ai-surface));
+  box-shadow: var(--ai-shadow-card);
 }
 
 .footer-row {
