@@ -148,16 +148,25 @@ export function announceStatus(message) {
 }
 
 export async function loadRuntimeState() {
+  const host = window.location.hostname || "";
+  const isKnownStaticHost =
+    window.location.protocol === "file:" ||
+    host.endsWith(".github.io") ||
+    host.endsWith(".web.app") ||
+    host.endsWith(".firebaseapp.com");
+
   let live = false;
   let health = null;
-  try {
-    const res = await fetch("/api/health", { cache: "no-store" });
-    if (res.ok) {
-      health = await res.json();
-      live = health?.engine === "live_pytorch";
+  if (!isKnownStaticHost) {
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      if (res.ok) {
+        health = await res.json();
+        live = health?.engine === "live_pytorch";
+      }
+    } catch {
+      live = false;
     }
-  } catch {
-    live = false;
   }
 
   let bundle = null;
