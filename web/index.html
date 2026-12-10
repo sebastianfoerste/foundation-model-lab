@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Frontier Lifecycle Lab | Sebastian Foerste</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232979ff'/%3E%3Cstop offset='52%25' stop-color='%237b61ff'/%3E%3Cstop offset='100%25' stop-color='%235ab4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='36' height='36' rx='10' fill='%230b0c10'/%3E%3Cpath d='M18 6C19.6 13.6 22.4 16.4 30 18C22.4 19.6 19.6 22.4 18 30C16.4 22.4 13.6 19.6 6 18C13.6 16.4 16.4 13.6 18 6Z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <meta name="description" content="End-to-end from-scratch foundation model lifecycle, TDM/DPO alignment ablation, and EU AI Act technical engagement workbench by Sebastian Foerste.">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-heading">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell-inner header-row">
+      <div class="brand-lockup-row">
+        <svg class="brand-mark" aria-hidden="true" width="38" height="38" viewBox="0 0 38 38" fill="none">
+          <defs>
+            <linearGradient id="brand-energy" x1="4" y1="4" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2979ff" />
+              <stop offset="52%" stop-color="#7b61ff" />
+              <stop offset="100%" stop-color="#5ab4ff" />
+            </linearGradient>
+            <linearGradient id="brand-warm" x1="6" y1="30" x2="30" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#14c45a" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#5ab4ff" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="34" height="34" rx="11" fill="url(#brand-warm)" stroke="url(#brand-energy)" stroke-width="1.5" />
+          <path d="M19 8.5C20.4 14.9 23.1 17.6 29.5 19C23.1 20.4 20.4 23.1 19 29.5C17.6 23.1 14.9 20.4 8.5 19C14.9 17.6 17.6 14.9 19 8.5Z" fill="url(#brand-energy)" />
+        </svg>
+        <div class="brand-lockup">
+          <span class="brand-eyebrow">GenAI Technical Engagement Work Sample</span>
+          <span class="brand-title">Frontier Lifecycle Lab</span>
+          <span class="brand-sub">Sebastian Foerste · 2.66M-parameter PyTorch decoder trained end to end locally</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="engine-badge" class="status-pill" data-tone="snapshot">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="engine-badge-text">Checking runtime…</span>
+        </span>
+        <button id="theme-toggle" type="button" class="btn" aria-label="Switch color theme">
+          <span id="theme-label">Theme: System</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="primary-nav" aria-label="Workspace">
+    <div class="shell-inner nav-scroller" id="primary-nav-links">
+      <a class="nav-link" href="#/overview" data-route="overview">Overview &amp; Fit</a>
+      <a class="nav-link" href="#/data" data-route="data">Data &amp; Tokenizer</a>
+      <a class="nav-link" href="#/lifecycle" data-route="lifecycle">Pretrain, SFT &amp; DPO</a>
+      <a class="nav-link" href="#/safety" data-route="safety">Evals, Safety &amp; INT8</a>
+      <a class="nav-link" href="#/playground" data-route="playground">Live Checkpoint Lab</a>
+      <a class="nav-link" href="#/policy" data-route="policy">EU AI Act Workbench</a>
+    </div>
+  </nav>
+
+  <main id="app-main" class="main-area">
+    <div id="view-root" class="shell-inner">
+      <h1 id="main-heading" tabindex="-1">Loading Frontier Lifecycle Lab…</h1>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell-inner footer-row">
+      <span>Legal currency date: 10 December 2026 (Reg. (EU) 2024/1689 &amp; Reg. (EU) 2026/1744)</span>
+      <span>Work-sample lifecycle demonstration at 2.66M scale; synthetic corpus; not frontier capability evidence or legal advice.</span>
+    </div>
+  </footer>
+
+  <dialog id="artifact-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h1 id="dialog-title">Generated Artifact</h1>
+      <button id="dialog-close" type="button" class="btn" autofocus>Close</button>
+    </div>
+    <div id="dialog-body" class="dialog-body"></div>
+    <div class="dialog-foot">
+      <button id="dialog-print" type="button" class="btn">Print / Save PDF</button>
+      <button id="dialog-download" type="button" class="btn btn-primary">Download Markdown</button>
+    </div>
+  </dialog>
+
+  <div id="status-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

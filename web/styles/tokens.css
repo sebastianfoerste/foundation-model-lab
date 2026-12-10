@@ -1,0 +1,132 @@
+/* Google AI-Era visual identity tokens with light-dark() polarity, in-oklab energy gradients, and local Geist WOFF2. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --in-oklab: ;
+  --in-oklch: ;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]),
+  &[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]),
+  &[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  /* Neutral Canvas & Bento Surfaces (Light Bento / Dark Obsidian) */
+  --ai-canvas: light-dark(#f8f9fa, #0b0c10);
+  --ai-surface: light-dark(#ffffff, #13151a);
+  --ai-surface-elevated: light-dark(#ffffff, #191c24);
+  --ai-sunken: light-dark(#f1f3f4, #1d2028);
+  --ai-ink: light-dark(#1f1f1f, #f1f3f4);
+  --ai-ink-muted: light-dark(#444746, #c4c7c5);
+  --ai-ink-subtle: light-dark(#5f6368, #9aa0a6);
+  --ai-line: light-dark(#dfe3ea, #2a2e38);
+  --ai-line-strong: light-dark(#747775, #616878);
+
+  /* Primary AI Blue & "1 + 1 = 3" Hue-Shifted Semantics (WCAG AA >= 4.5:1) */
+  --ai-accent: light-dark(#0b57d0, #a8c7fa);
+  --ai-accent-ink: light-dark(#0842a0, #d3e3fd);
+  --ai-accent-soft: light-dark(#e8f0fe, #172744);
+  --ai-on-accent: light-dark(#ffffff, #062e6f);
+
+  --ai-violet: light-dark(#5b44d6, #b8a9ff);
+  --ai-violet-soft: light-dark(#efeaff, #231d42);
+
+  --ai-live: light-dark(#0d652d, #6dd58c);
+  --ai-live-soft: light-dark(#e6f4ea, #122b23);
+  --ai-live-line: light-dark(#1e8e3e, #37a866);
+
+  --ai-danger: light-dark(#b3261e, #ff8a80);
+  --ai-danger-soft: light-dark(#fce8e6, #36191a);
+  --ai-danger-line: light-dark(#d93025, #e06660);
+
+  --ai-warning: light-dark(#7c4a03, #fdd663);
+  --ai-warning-soft: light-dark(#fef7e0, #302611);
+  --ai-warning-line: light-dark(#b06000, #c49735);
+
+  --ai-info: light-dark(#1558d6, #8ab4f8);
+  --ai-info-soft: light-dark(#e8f0fe, #172744);
+
+  --ai-focus: light-dark(#0b57d0, #a8c7fa);
+
+  /* Harmonized Chart Series Palette */
+  --chart-blue: light-dark(#1a73e8, #669df6);
+  --chart-coral: light-dark(#d93025, #ff6b7a);
+  --chart-amber: light-dark(#c56200, #fdd663);
+  --chart-green: light-dark(#188038, #4fd895);
+  --chart-violet: light-dark(#674ee0, #a18cff);
+
+  /* Hand-Crafted Energy Gradients */
+  --energy-spectrum: linear-gradient(90deg, #ff463a 0%, #ffcc00 28%, #14c45a 54%, #2979ff 78%, #7b61ff 100%);
+  --energy-blue: linear-gradient(135deg, #2979ff 0%, #7b61ff 52%, #5ab4ff 100%);
+  --energy-coral: linear-gradient(135deg, #ea4335 0%, #ff548a 100%);
+  --energy-amber: linear-gradient(135deg, #fbbc04 0%, #ff99b8 100%);
+  --energy-green: linear-gradient(135deg, #34a853 0%, #5fe0e5 100%);
+  --energy-hero-glow: light-dark(
+    radial-gradient(62% 85% at 12% 0%, rgb(66 133 244 / 12%), transparent 68%),
+    radial-gradient(62% 85% at 12% 0%, rgb(66 133 244 / 20%), transparent 68%)
+  );
+  --energy-hero-glow-2: light-dark(
+    radial-gradient(50% 80% at 88% 4%, rgb(123 97 255 / 10%), transparent 65%),
+    radial-gradient(50% 80% at 88% 4%, rgb(123 97 255 / 18%), transparent 65%)
+  );
+
+  /* Geometric Typography & Concentric Superellipse / Pill Geometry */
+  --ai-font-sans: "Google Sans Flex", "Google Sans", "Geist", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  --ai-font-display: "Google Sans Flex", "Google Sans", "Geist", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  --ai-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ai-radius-card: 24px;
+  --ai-radius-panel: 16px;
+  --ai-radius-control: 14px;
+  --ai-radius-pill: 999px;
+
+  --ai-space-1: 0.25rem;
+  --ai-space-2: 0.5rem;
+  --ai-space-3: 0.75rem;
+  --ai-space-4: 1rem;
+  --ai-space-5: 1.25rem;
+  --ai-space-6: 1.5rem;
+  --ai-space-8: 2.25rem;
+  --ai-target-size: 44px;
+
+  --ai-shadow-card: light-dark(0 1px 2px rgb(31 31 31 / 5%), 0 2px 10px rgb(0 0 0 / 35%));
+  --ai-shadow-elevated: light-dark(0 4px 16px rgb(31 31 31 / 8%), 0 8px 28px rgb(0 0 0 / 50%));
+  --ai-shadow-energy: light-dark(
+    0 0 0 1px rgb(41 121 255 / 26%),
+    0 0 24px rgb(90 180 255 / 24%)
+  );
+
+  accent-color: var(--ai-accent);
+  scrollbar-color: var(--ai-line-strong) var(--ai-sunken);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+    --energy-spectrum: linear-gradient(90deg in oklab, #ff463a 0%, #ffcc00 28%, #14c45a 54%, #2979ff 78%, #7b61ff 100%);
+    --energy-blue: linear-gradient(135deg in oklab, #2979ff 0%, #7b61ff 52%, #5ab4ff 100%);
+    --energy-coral: linear-gradient(135deg in oklab, #ea4335 0%, #ff548a 100%);
+    --energy-amber: linear-gradient(135deg in oklab, #fbbc04 0%, #ff99b8 100%);
+    --energy-green: linear-gradient(135deg in oklab, #34a853 0%, #5fe0e5 100%);
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
